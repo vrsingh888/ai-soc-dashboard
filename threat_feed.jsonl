@@ -1,0 +1,57 @@
+{"timestamp": "2026-06-23T11:43:45Z", "severity": "MEDIUM", "message": "MTD Shuffling", "metadata": {"ip": "10.0.0.113"}}
+{"timestamp": "2026-06-23T11:43:45Z", "severity": "HIGH", "message": "Malicious C2 heartbeat", "metadata": {"ip": "10.0.0.103"}}
+{"timestamp": "2026-06-23T11:43:45Z", "severity": "MEDIUM", "message": "MTD Shuffling", "metadata": {"ip": "10.0.0.126"}}
+{"timestamp": "2026-06-23T11:43:45Z", "severity": "HIGH", "message": "Unauthorized access on port 22", "metadata": {"ip": "10.0.0.63"}}
+{"timestamp": "2026-06-23T11:43:45Z", "severity": "LOW", "message": "Unauthorized access on port 22", "metadata": {"ip": "10.0.0.209"}}
+{"timestamp": "2026-06-23T11:43:45Z", "severity": "MEDIUM", "message": "MTD Shuffling", "metadata": {"ip": "10.0.0.222"}}
+{"timestamp": "2026-06-23T11:43:45Z", "severity": "HIGH", "message": "DNS Blacklist hit", "metadata": {"ip": "10.0.0.179"}}
+{"timestamp": "2026-06-23T11:43:45Z", "severity": "LOW", "message": "MTD Shuffling", "metadata": {"ip": "10.0.0.4"}}
+{"timestamp": "2026-06-23T11:43:45Z", "severity": "LOW", "message": "MTD Shuffling", "metadata": {"ip": "10.0.0.86"}}
+{"timestamp": "2026-06-23T11:43:45Z", "severity": "HIGH", "message": "Unauthorized access on port 22", "metadata": {"ip": "10.0.0.107"}}
+{"timestamp": "2026-06-23T06:21:41.862774Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:64898", "metadata": {"ip": "127.0.0.1", "port": 64898}}
+{"timestamp": "2026-06-23T06:21:41.870536Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:49680", "metadata": {"ip": "127.0.0.1", "port": 49680}}
+{"timestamp": "2026-06-23T06:21:41.880816Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 172.253.118.188:5228", "metadata": {"ip": "172.253.118.188", "port": 5228}}
+{"timestamp": "2026-06-23T06:21:41.882882Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 104.199.241.202:4070", "metadata": {"ip": "104.199.241.202", "port": 4070}}
+{"timestamp": "2026-06-23T06:21:41.882882Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:58634", "metadata": {"ip": "127.0.0.1", "port": 58634}}
+{"timestamp": "2026-06-23T06:21:41.889803Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:5500", "metadata": {"ip": "127.0.0.1", "port": 5500}}
+{"timestamp": "2026-06-23T06:21:41.890879Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 172.253.144.188:5228", "metadata": {"ip": "172.253.144.188", "port": 5228}}
+{"timestamp": "2026-06-23T06:21:41.894651Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:49681", "metadata": {"ip": "127.0.0.1", "port": 49681}}
+{"timestamp": "2026-06-23T06:21:41.894651Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:7768", "metadata": {"ip": "127.0.0.1", "port": 7768}}
+{"timestamp": "2026-06-23T06:21:41.905889Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:62508", "metadata": {"ip": "127.0.0.1", "port": 62508}}
+{"timestamp": "2026-06-23T06:21:41.907200Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 192.178.158.188:5228", "metadata": {"ip": "192.178.158.188", "port": 5228}}
+{"timestamp": "2026-06-23T06:21:41.913658Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:5500", "metadata": {"ip": "127.0.0.1", "port": 5500}}
+{"timestamp": "2026-06-23T06:21:42.458501Z", "agent": "MovingTargetDefenseAgent", "severity": "LOW", "message": "MTD Action Executed: Rotated mock SSH banner to 'OpenSSH_8.2p1 Ubuntu-4ubuntu0.5'", "metadata": {}}
+{"timestamp": "2026-06-23T06:21:42.460663Z", "agent": "MovingTargetDefenseAgent", "severity": "LOW", "message": "MTD Action Executed: Shuffled open testing ports", "metadata": {}}
+{"timestamp": "2026-06-23T11:51:42Z", "agent": "Orchestrator", "severity": "HIGH", "message": "Unauthorized access on port 22", "metadata": {"ip": "10.0.0.240"}}
+{"timestamp": "2026-06-23T11:51:42Z", "agent": "Orchestrator", "severity": "HIGH", "message": "Unauthorized access on port 22", "metadata": {"ip": "10.0.0.201"}}
+{"timestamp": "2026-06-23T11:51:42Z", "agent": "Orchestrator", "severity": "LOW", "message": "Malicious C2 heartbeat", "metadata": {"ip": "10.0.0.27"}}
+{"timestamp": "2026-06-23T11:51:42Z", "agent": "Orchestrator", "severity": "LOW", "message": "Malicious C2 heartbeat", "metadata": {"ip": "10.0.0.22"}}
+{"timestamp": "2026-06-23T11:51:42Z", "agent": "Orchestrator", "severity": "HIGH", "message": "Unauthorized access on port 22", "metadata": {"ip": "10.0.0.103"}}
+{"timestamp": "2026-06-23T11:51:42Z", "agent": "Orchestrator", "severity": "LOW", "message": "MTD Shuffling", "metadata": {"ip": "10.0.0.253"}}
+{"timestamp": "2026-06-23T11:51:42Z", "agent": "Orchestrator", "severity": "MEDIUM", "message": "DNS Blacklist hit", "metadata": {"ip": "10.0.0.156"}}
+{"timestamp": "2026-06-23T11:51:42Z", "agent": "Orchestrator", "severity": "LOW", "message": "Malicious C2 heartbeat", "metadata": {"ip": "10.0.0.89"}}
+{"timestamp": "2026-06-23T11:51:42Z", "agent": "Orchestrator", "severity": "HIGH", "message": "Unauthorized access on port 22", "metadata": {"ip": "10.0.0.197"}}
+{"timestamp": "2026-06-23T11:51:42Z", "agent": "Orchestrator", "severity": "HIGH", "message": "DNS Blacklist hit", "metadata": {"ip": "10.0.0.64"}}
+{"timestamp": "2026-06-23T06:58:08.805797Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:7768", "metadata": {"ip": "127.0.0.1", "port": 7768}}
+{"timestamp": "2026-06-23T06:58:08.805797Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:57914", "metadata": {"ip": "127.0.0.1", "port": 57914}}
+{"timestamp": "2026-06-23T06:58:08.805797Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:5500", "metadata": {"ip": "127.0.0.1", "port": 5500}}
+{"timestamp": "2026-06-23T06:58:08.805797Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:64898", "metadata": {"ip": "127.0.0.1", "port": 64898}}
+{"timestamp": "2026-06-23T06:58:08.805797Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:59857", "metadata": {"ip": "127.0.0.1", "port": 59857}}
+{"timestamp": "2026-06-23T06:58:08.805797Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:49681", "metadata": {"ip": "127.0.0.1", "port": 49681}}
+{"timestamp": "2026-06-23T06:58:08.805797Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:49680", "metadata": {"ip": "127.0.0.1", "port": 49680}}
+{"timestamp": "2026-06-23T06:58:08.805797Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:5500", "metadata": {"ip": "127.0.0.1", "port": 5500}}
+{"timestamp": "2026-06-23T06:58:08.810511Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 104.199.241.202:4070", "metadata": {"ip": "104.199.241.202", "port": 4070}}
+{"timestamp": "2026-06-23T06:58:08.810511Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:53970", "metadata": {"ip": "127.0.0.1", "port": 53970}}
+{"timestamp": "2026-06-23T06:58:08.811519Z", "agent": "NetworkMonitorAgent", "severity": "LOW", "message": "Outbound connection to non-standard port 127.0.0.1:5500", "metadata": {"ip": "127.0.0.1", "port": 5500}}
+{"timestamp": "2026-06-23T06:58:09.525828Z", "agent": "MovingTargetDefenseAgent", "severity": "LOW", "message": "MTD Action Executed: Rotated mock SSH banner to 'OpenSSH_8.2p1 Ubuntu-4ubuntu0.5'", "metadata": {}}
+{"timestamp": "2026-06-23T06:58:09.525828Z", "agent": "MovingTargetDefenseAgent", "severity": "LOW", "message": "MTD Action Executed: Shuffled open testing ports", "metadata": {}}
+{"timestamp": "2026-06-23T12:28:09Z", "agent": "Orchestrator", "severity": "HIGH", "message": "DNS Blacklist hit", "metadata": {"ip": "10.0.0.192"}}
+{"timestamp": "2026-06-23T12:28:09Z", "agent": "Orchestrator", "severity": "LOW", "message": "MTD Shuffling", "metadata": {"ip": "10.0.0.248"}}
+{"timestamp": "2026-06-23T12:28:09Z", "agent": "Orchestrator", "severity": "MEDIUM", "message": "Unauthorized access on port 22", "metadata": {"ip": "10.0.0.73"}}
+{"timestamp": "2026-06-23T12:28:09Z", "agent": "Orchestrator", "severity": "HIGH", "message": "Malicious C2 heartbeat", "metadata": {"ip": "10.0.0.40"}}
+{"timestamp": "2026-06-23T12:28:09Z", "agent": "Orchestrator", "severity": "MEDIUM", "message": "Malicious C2 heartbeat", "metadata": {"ip": "10.0.0.170"}}
+{"timestamp": "2026-06-23T12:28:09Z", "agent": "Orchestrator", "severity": "HIGH", "message": "DNS Blacklist hit", "metadata": {"ip": "10.0.0.148"}}
+{"timestamp": "2026-06-23T12:28:09Z", "agent": "Orchestrator", "severity": "LOW", "message": "MTD Shuffling", "metadata": {"ip": "10.0.0.103"}}
+{"timestamp": "2026-06-23T12:28:09Z", "agent": "Orchestrator", "severity": "LOW", "message": "Unauthorized access on port 22", "metadata": {"ip": "10.0.0.139"}}
+{"timestamp": "2026-06-23T12:28:09Z", "agent": "Orchestrator", "severity": "HIGH", "message": "MTD Shuffling", "metadata": {"ip": "10.0.0.141"}}
+{"timestamp": "2026-06-23T12:28:09Z", "agent": "Orchestrator", "severity": "MEDIUM", "message": "Malicious C2 heartbeat", "metadata": {"ip": "10.0.0.51"}}

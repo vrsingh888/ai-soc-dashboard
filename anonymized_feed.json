@@ -1,0 +1,82 @@
+[
+  {
+    "timestamp": "2026-06-22T10:01:00Z",
+    "severity": "CRITICAL",
+    "agent": "NetworkSentinel",
+    "message": "INTRUSION DETECTED: Brute force SSH attempt from external host — [AUTOMATED RESPONSE: IP blocked at firewall]",
+    "metadata": { "ip": "192.168.4.21", "port": 22 },
+    "mitre": { "tactic": "Initial Access", "technique": "Brute Force" }
+  },
+  {
+    "timestamp": "2026-06-22T10:03:00Z",
+    "severity": "HIGH",
+    "agent": "EndpointGuard",
+    "message": "MALWARE ALERT: Suspicious process injection detected on host WS-047 — [AUTOMATED RESPONSE: Process terminated, host isolated]",
+    "metadata": { "ip": "10.0.1.47", "port": null },
+    "mitre": { "tactic": "Defense Evasion", "technique": "Process Injection" }
+  },
+  {
+    "timestamp": "2026-06-22T10:07:00Z",
+    "severity": "HIGH",
+    "agent": "CloudWatcher",
+    "message": "PRIVILEGE ESCALATION: IAM role assumption anomaly detected in us-east-1 — [AUTOMATED RESPONSE: Session revoked, alert raised]",
+    "metadata": { "ip": "34.201.88.12", "port": null },
+    "mitre": { "tactic": "Privilege Escalation", "technique": "Valid Accounts" }
+  },
+  {
+    "timestamp": "2026-06-22T10:12:00Z",
+    "severity": "MEDIUM",
+    "agent": "NetworkSentinel",
+    "message": "PORT SCAN: Sequential port scan detected from internal subnet",
+    "metadata": { "ip": "10.0.2.88", "port": 443 },
+    "mitre": { "tactic": "Discovery", "technique": "Network Service Scanning" }
+  },
+  {
+    "timestamp": "2026-06-22T10:15:00Z",
+    "severity": "CRITICAL",
+    "agent": "ThreatHunter",
+    "message": "DATA EXFILTRATION: Large outbound transfer to unknown C2 server detected — [AUTOMATED RESPONSE: Egress traffic blocked, SIEM alerted]",
+    "metadata": { "ip": "185.220.101.5", "port": 443 },
+    "mitre": { "tactic": "Exfiltration", "technique": "Exfiltration Over C2 Channel" }
+  },
+  {
+    "timestamp": "2026-06-22T10:19:00Z",
+    "severity": "LOW",
+    "agent": "Orchestrator",
+    "message": "AUTH LOG: Multiple failed login attempts on admin portal from known IP range",
+    "metadata": { "ip": "10.0.0.5", "port": 8080 },
+    "mitre": { "tactic": "Credential Access", "technique": "Password Spraying" }
+  },
+  {
+    "timestamp": "2026-06-22T10:22:00Z",
+    "severity": "HIGH",
+    "agent": "EndpointGuard",
+    "message": "RANSOMWARE SIGNAL: File encryption pattern detected on shared drive SRV-NAS-02 — [AUTOMATED RESPONSE: Drive access suspended]",
+    "metadata": { "ip": "10.0.3.12", "port": null },
+    "mitre": { "tactic": "Impact", "technique": "Data Encrypted for Impact" }
+  },
+  {
+    "timestamp": "2026-06-22T10:26:00Z",
+    "severity": "MEDIUM",
+    "agent": "CloudWatcher",
+    "message": "MISCONFIGURATION: S3 bucket policy changed to public read access",
+    "metadata": { "ip": null, "port": null },
+    "mitre": { "tactic": "Collection", "technique": "Data from Cloud Storage" }
+  },
+  {
+    "timestamp": "2026-06-22T10:30:00Z",
+    "severity": "LOW",
+    "agent": "NetworkSentinel",
+    "message": "DNS ANOMALY: Unusual DNS query volume from workstation WS-019 to external resolver",
+    "metadata": { "ip": "10.0.1.19", "port": 53 },
+    "mitre": { "tactic": "Command and Control", "technique": "DNS" }
+  },
+  {
+    "timestamp": "2026-06-22T10:34:00Z",
+    "severity": "CRITICAL",
+    "agent": "ThreatHunter",
+    "message": "LATERAL MOVEMENT: Pass-the-hash attack detected across domain controllers — [AUTOMATED RESPONSE: Account locked, DC isolated]",
+    "metadata": { "ip": "10.0.0.2", "port": 445 },
+    "mitre": { "tactic": "Lateral Movement", "technique": "Pass the Hash" }
+  }
+]

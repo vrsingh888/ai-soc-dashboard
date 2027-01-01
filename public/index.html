@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VESPER — Autonomous Threat Matrix</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+  href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=charis-sil:400,400i,700,700i&display=swap" />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          bone: '#ECE2D0',
+          sand: '#CEBEBE',
+          dusk: '#D5B9B2',
+          rosewood: '#A26769',
+          wine: '#6D2E46',
+        },
+        fontFamily: {
+          mast: ['"Charis SIL"', '"Cormorant Garamond"', 'serif'],
+          display: ['"Charis SIL"', '"Playfair Display"', 'serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        },
+      },
+    },
+  };
+</script>
+
+<style>
+  :root {
+    --rosewood: #A26769;
+    --wine: #6D2E46;
+    --dusk: #D5B9B2;
+    --sand: #CEBEBE;
+    --bone: #ECE2D0;
+  }
+
+  html, body { height: 100%; transition: background-color 0.4s ease, color 0.4s ease; }
+
+  /* Dynamic Themes Background Gradients */
+  html.dark body {
+    background-color: #08070a;
+    background-image:
+      radial-gradient(900px 520px at 50% -8%, rgba(162, 103, 105, 0.20), transparent 62%),
+      radial-gradient(720px 420px at 92% 26%, rgba(109, 46, 70, 0.18), transparent 60%),
+      radial-gradient(1200px 800px at 50% 110%, rgba(162, 103, 105, 0.08), transparent 70%);
+    background-attachment: fixed;
+  }
+
+  html:not(.dark) body {
+    background-color: #f7f4eb;
+    background-image:
+      radial-gradient(900px 520px at 50% -8%, rgba(213, 185, 178, 0.25), transparent 65%),
+      radial-gradient(720px 420px at 95% 20%, rgba(162, 103, 105, 0.08), transparent 55%);
+    background-attachment: fixed;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.04;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  html.dark ::selection { background: rgba(162, 103, 105, 0.35); color: #ECE2D0; }
+  html:not(.dark) ::selection { background: rgba(162, 103, 105, 0.2); color: #6D2E46; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(162, 103, 105, 0.15); border-radius: 999px; }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(-15px) scale(0.99); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .timeline-item.enter {
+    animation: fadeSlideIn 0.55s cubic-bezier(0.16, 0.8, 0.24, 1) both;
+  }
+
+  @keyframes pingRing {
+    0%   { transform: scale(0.7); opacity: 0.75; }
+    80%, 100% { transform: scale(2.2); opacity: 0; }
+  }
+  .node-ping {
+    position: absolute;
+    inset: -7px;
+    border-radius: 9999px;
+    border: 1px solid var(--ring, var(--rosewood));
+    animation: pingRing 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes spineTravel {
+    0%   { transform: translate(-50%, -10%); opacity: 0; }
+    12%  { opacity: 0.85; }
+    88%  { opacity: 0.85; }
+    100% { transform: translate(-50%, 1100%); opacity: 0; }
+  }
+  .spine-pulse {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 2px;
+    height: 8%;
+    min-height: 80px;
+    background: linear-gradient(to bottom, transparent, var(--rosewood), transparent);
+    filter: blur(1px);
+    animation: spineTravel 6.5s linear infinite;
+  }
+  .spine-pulse.delay { animation-delay: 3.2s; background: linear-gradient(to bottom, transparent, var(--dusk), transparent); }
+
+  @keyframes softPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+  .status-pulse { animation: softPulse 2s ease-in-out infinite; }
+
+  .font-mast { font-family: 'Charis SIL', 'Cormorant Garamond', serif; }
+
+  /* Tab styles */
+  .tab-btn {
+    color: rgba(162,103,105,0.5);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .tab-btn:hover { color: #A26769; }
+  .tab-btn.active-tab {
+    color: #A26769;
+    border-bottom: 2px solid #A26769;
+    background: rgba(162,103,105,0.06);
+  }
+  html:not(.dark) .tab-btn.active-tab { color: #6D2E46; border-color: #6D2E46; }
+
+  /* Chat textarea auto-grow */
+  #chat-input { overflow-y: hidden; }
+
+  /* Chat message animation */
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .chat-msg { animation: msgIn 0.3s ease both; }
+
+  /* Typing indicator dots */
+  @keyframes blink { 0%,80%,100% { opacity:0.2; } 40% { opacity:1; } }
+  .dot1 { animation: blink 1.2s infinite 0s; }
+  .dot2 { animation: blink 1.2s infinite 0.2s; }
+  .dot3 { animation: blink 1.2s infinite 0.4s; }
+
+  /* Suggested query pills */
+  .sq-pill {
+    display: block; width: 100%; text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; line-height: 1.5;
+    padding: 10px 14px; border-radius: 12px;
+    border: 1px solid rgba(162,103,105,0.18);
+    background: rgba(162,103,105,0.05);
+    color: #A26769;
+    transition: background 0.18s, border-color 0.18s;
+    cursor: pointer;
+  }
+  .sq-pill:hover { background: rgba(162,103,105,0.12); border-color: rgba(162,103,105,0.35); }
+  html.dark .sq-pill { color: #D5B9B2; border-color: rgba(213,185,178,0.15); background: rgba(213,185,178,0.04); }
+  html.dark .sq-pill:hover { background: rgba(213,185,178,0.09); border-color: rgba(213,185,178,0.3); }
+</style>
+</head>
+
+<body class="text-zinc-100 dark:text-zinc-100 antialiased min-h-screen transition-colors duration-300">
+
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#08070a]/75 dark:bg-[#08070a]/75 bg-[#f7f4eb]/80 border-b border-black/[0.04] dark:border-white/[0.06]">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 py-5 flex items-center justify-between gap-6 flex-wrap relative z-10">
+      <div>
+        <div class="flex items-center gap-2.5 mb-1.5">
+          <span class="relative inline-flex h-2 w-2 rounded-full" style="background:#A26769; box-shadow:0 0 8px 2px rgba(162,103,105,0.6);">
+            <span class="absolute inset-0 rounded-full animate-ping" style="background:#A26769; opacity:0.55;"></span>
+          </span>
+          <span id="status-label" class="font-mono text-[14px] tracking-[0.35em] uppercase text-rosewood dark:text-dusk/80">Live Execution</span>
+        </div>
+        <h1 class="font-mast text-[2.6rem] sm:text-5xl leading-none tracking-wide bg-clip-text text-transparent bg-gradient-to-r dark:from-bone dark:via-dusk dark:to-sand from-wine via-rosewood to-zinc-700">
+          VESPER
+        </h1>
+        <p class="font-mono text-[14px] sm:text-[12.5px] tracking-[0.26em] uppercase text-zinc-300 dark:text-sand/70 mt-2">
+          Autonomous&nbsp; Cloud-Agent&nbsp; Threat&nbsp; Pipeline
+        </p>
+      </div>
+
+      <div class="flex items-center gap-5 sm:gap-7 font-mono">
+        <div class="text-right">
+          <div class="text-[13px] tracking-[0.22em] uppercase text-zinc-200 dark:text-sand/80">Total Signals</div>
+          <div id="total-count" class="text-lg sm:text-xl text-wine dark:text-bone tabular-nums">0</div>
+        </div>
+        <div class="w-px h-7 bg-black/10 dark:bg-white/10"></div>
+        <div class="text-right">
+          <div class="text-[13px] tracking-[0.22em] uppercase text-zinc-200 dark:text-sand/80">Escalated</div>
+          <div id="high-count" class="text-lg sm:text-xl text-rosewood tabular-nums">0</div>
+        </div>
+        <div class="w-px h-7 bg-black/10 dark:bg-white/10 hidden sm:block"></div>
+
+        <!-- Notification monitoring button -->
+        <button id="start-monitoring"
+          class="hidden font-mono text-[17.5px] tracking-[0.18em] uppercase px-3 py-1.5 rounded-xl border border-rosewood/30 dark:border-dusk/30 bg-rosewood/10 dark:bg-dusk/10 text-rosewood dark:text-dusk hover:bg-rosewood/20 transition-all duration-200 flex items-center gap-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-rosewood dark:bg-dusk inline-block"></span>
+          Start Monitoring
+        </button>
+
+        <button id="theme-toggle" class="relative group p-2 rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-white/50 dark:bg-zinc-800/40 hover:border-rosewood/40 transition-all duration-300 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-wine dark:hidden block">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+          </svg>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-sand hidden dark:block">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m0 13.5V21M4.22 4.22l1.59 1.59m12.38 12.38l1.59 1.59M3 12h2.25m13.5 0H21M5.81 18.19l-1.59 1.59m12.38-12.38l-1.59 1.59M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="h-px w-full bg-gradient-to-r from-transparent via-rosewood/20 dark:via-dusk/25 to-transparent"></div>
+  </header>
+
+  <!-- TAB NAV -->
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 pt-8 relative z-10">
+    <div class="flex items-center gap-1 border-b border-black/[0.06] dark:border-white/[0.06]">
+      <button data-tab="timeline"
+        class="tab-btn active-tab font-mono text-[14px] tracking-[0.22em] uppercase px-4 py-2.5 rounded-t-lg border border-transparent transition-all duration-200">
+        Live Feed
+      </button>
+      <button data-tab="chat"
+        class="tab-btn font-mono text-[14px] tracking-[0.22em] uppercase px-4 py-2.5 rounded-t-lg border border-transparent transition-all duration-200">
+        AI Log Query
+      </button>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-5 sm:px-8 pt-8 pb-40 relative z-10">
+
+    <!-- ── TAB: LIVE FEED ─────────────────────────────────────────────────── -->
+    <div id="tab-timeline" class="tab-panel grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+      <div class="lg:col-span-2 relative">
+        <div class="absolute left-5 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-rosewood/20 dark:via-dusk/20 to-transparent overflow-hidden">
+          <div class="spine-pulse" style="--rosewood:#A26769;"></div>
+          <div class="spine-pulse delay" style="--dusk:#D5B9B2;"></div>
+        </div>
+
+        <div id="timeline" class="relative space-y-8 sm:space-y-10"></div>
+
+        <div id="empty-state" class="relative flex flex-col items-center justify-center text-center py-28 pl-10">
+          <div class="h-12 w-12 rounded-full border border-rosewood/25 flex items-center justify-center mb-5 status-pulse">
+            <svg viewBox="0 0 24 24" class="h-5 w-5 text-rosewood/60 dark:text-dusk/60" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M12 3.5 L19.5 7 V12 C19.5 16.5 16.3 19.8 12 21 C7.7 19.8 4.5 16.5 4.5 12 V7 Z" />
+              <path d="M9.5 12 L11.2 13.7 L14.7 10" />
+            </svg>
+          </div>
+          <p class="font-display italic text-lg sm:text-xl text-wine dark:text-bone/90">Awaiting Agent Synthesis</p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-1">
+        <div class="sticky top-28 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white/40 dark:bg-zinc-800/30 backdrop-blur-md p-5 sm:p-6 overflow-hidden shadow-sm dark:shadow-none">
+          <div class="pointer-events-none absolute -inset-px opacity-10 dark:opacity-15"
+               style="background:radial-gradient(280px circle at 100% 0%, var(--rosewood)1a, transparent 65%);"></div>
+          <div class="relative flex items-center justify-between border-b border-black/[0.05] dark:border-white/[0.06] pb-3 mb-4">
+            <div class="flex items-center gap-2">
+              <span class="h-1.5 w-1.5 rounded-full bg-rosewood animate-pulse shadow-[0_0_8px_var(--rosewood)]"></span>
+              <h3 class="font-mono text-[12.5px] tracking-[0.18em] uppercase text-zinc-500 dark:text-bone/90">Cognitive Playbook</h3>
+            </div>
+            <button id="download-pdf" class="font-mono text-[13px] text-rosewood hover:text-wine dark:text-dusk dark:hover:text-bone border border-rosewood/20 dark:border-white/10 rounded-md px-2 py-0.5 bg-black/[0.02] dark:bg-white/[0.02] transition-colors duration-200">
+              Export PDF
+            </button>
+          </div>
+          <div id="ai-report-root" class="relative font-mast text-[17.5px] tracking-wide max-h-[65vh] overflow-y-auto pr-1.5 space-y-2">
+            <div class="text-zinc-200 dark:text-zinc-200 italic py-12 text-center tracking-wide font-mono text-[13px]">
+              Awaiting cloud orchestration packets...
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── TAB: AI LOG QUERY ─────────────────────────────────────────────── -->
+    <div id="tab-chat" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <!-- Chat window (left 2/3) -->
+        <div class="lg:col-span-2 flex flex-col" style="height: calc(100vh - 260px); min-height: 480px;">
+          <div class="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white/40 dark:bg-zinc-800/30 backdrop-blur-md overflow-hidden shadow-sm dark:shadow-none flex flex-col flex-1">
+
+            <!-- Chat header -->
+            <div class="flex items-center justify-between px-5 py-4 border-b border-black/[0.05] dark:border-white/[0.06] flex-shrink-0">
+              <div class="flex items-center gap-2.5">
+                <span class="relative inline-flex h-2 w-2 rounded-full" style="background:#A26769; box-shadow:0 0 8px 2px rgba(162,103,105,0.5);">
+                  <span class="absolute inset-0 rounded-full animate-ping" style="background:#A26769; opacity:0.4;"></span>
+                </span>
+                <span class="font-mono text-[12.5px] tracking-[0.22em] uppercase text-zinc-400 dark:text-bone/95">VESPER · Log Intelligence</span>
+              </div>
+              <button id="chat-clear" class="font-mono text-[13px] tracking-wide text-zinc-200 hover:text-rosewood dark:hover:text-dusk border border-black/[0.06] dark:border-white/[0.08] rounded-md px-2 py-0.5 transition-colors duration-200">
+                Clear
+              </button>
+            </div>
+
+            <!-- Messages -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto px-5 py-5 space-y-4">
+              <!-- Welcome bubble -->
+              <div class="flex gap-3">
+                <div class="h-7 w-7 rounded-full flex-shrink-0 flex items-center justify-center mt-0.5" style="background:rgba(162,103,105,0.15); border:1px solid rgba(162,103,105,0.3);">
+                  <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-rosewood dark:text-dusk" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 3.5 L19.5 7 V12 C19.5 16.5 16.3 19.8 12 21 C7.7 19.8 4.5 16.5 4.5 12 V7 Z"/>
+                  </svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="font-mono text-[13px] tracking-[0.2em] uppercase text-zinc-200 dark:text-sand/65 mb-1.5">VESPER AI · Ready</div>
+                  <div class="rounded-2xl rounded-tl-sm bg-white/70 dark:bg-black/50 border border-black/[0.05] dark:border-white/[0.07] px-4 py-3 font-mast text-[19px] text-zinc-500 dark:text-bone/90 leading-relaxed">
+                    Threat feed loaded. Ask me anything about your logs — IPs, severity patterns, MITRE tactics, or impact summaries.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Input bar -->
+            <div class="flex-shrink-0 px-4 py-4 border-t border-black/[0.05] dark:border-white/[0.06]">
+              <div class="flex gap-3 items-end">
+                <textarea id="chat-input" rows="1"
+                  placeholder="e.g. Show all HIGH severity events from today…"
+                  class="flex-1 resize-none font-mono text-[14px] bg-white/60 dark:bg-black/50 border border-black/[0.08] dark:border-white/[0.09] rounded-xl px-4 py-3 text-zinc-500 dark:text-bone/90 placeholder-zinc-300 dark:placeholder-zinc-400 focus:outline-none focus:border-rosewood/50 dark:focus:border-dusk/65 transition-colors duration-200 leading-relaxed"
+                  style="max-height:120px;"
+                ></textarea>
+                <button id="chat-send"
+                  class="flex-shrink-0 h-10 w-10 rounded-xl flex items-center justify-center transition-all duration-200"
+                  style="background:rgba(162,103,105,0.15); border:1px solid rgba(162,103,105,0.3);">
+                  <svg viewBox="0 0 24 24" class="h-4 w-4 text-rosewood dark:text-dusk" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="mt-2 font-mono text-[13px] text-zinc-200 dark:text-zinc-200 tracking-wide">
+                Queries run against your live feed · <span id="chat-log-count">0</span> events in context
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Suggested queries (right 1/3) -->
+        <div class="lg:col-span-1">
+          <div class="sticky top-28 space-y-3">
+            <div class="font-mono text-[13px] tracking-[0.28em] uppercase text-zinc-200 dark:text-sand/65 mb-3">Suggested Queries</div>
+            <div id="suggested-queries" class="space-y-2"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // ─────────────────────────────────────────────────────────────────────────
+    // CONFIG
+    // ─────────────────────────────────────────────────────────────────────────
+    // ── Groq API key for browser chat (public folder — keep read-only key here)
+    const GROQ_API_KEY     = 'YOUR_GROQ_API_KEY_HERE';
+
+    const FEED_URL         = './anonymized_feed.json';
+    const AI_REPORT_URL    = './ai_report.json';
+    const POLL_INTERVAL_MS = 10000;
+
+    // Severity weight map — mirrors orchestrator.py (HIGH:3, MEDIUM:2, LOW:1)
+    const SEV_WEIGHT = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // STATE
+    // ─────────────────────────────────────────────────────────────────────────
+    let globalPlaybookRawText = '';
+    let allEvents   = [];          // master sorted array
+    const seen      = new Set();   // dedup keys for feed events
+    const notifSeen = new Set();   // dedup keys for notifications (separate)
+    let totalCount  = 0;
+    let highCount   = 0;
+    let firstLoad   = true;
+    let monitoringActive = false;
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // THEME
+    // ─────────────────────────────────────────────────────────────────────────
+    const htmlEl        = document.documentElement;
+    const themeToggleBtn = document.getElementById('theme-toggle');
+
+    if (localStorage.getItem('theme') === 'light') {
+      htmlEl.classList.remove('dark');
+    } else {
+      htmlEl.classList.add('dark');
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      if (htmlEl.classList.contains('dark')) {
+        htmlEl.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+      } else {
+        htmlEl.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+      }
+    });
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // NOTIFICATION: Start Monitoring button handles browser interaction policy
+    // ─────────────────────────────────────────────────────────────────────────
+    const startMonitoringBtn = document.getElementById('start-monitoring');
+
+    function refreshMonitoringButton() {
+      if (!('Notification' in window)) return; // browser doesn't support it
+
+      const perm = Notification.permission;
+      if (perm === 'granted') {
+        // Already active — hide button
+        startMonitoringBtn.classList.add('hidden');
+        monitoringActive = true;
+      } else if (perm === 'denied') {
+        // Can't ask again — hide silently
+        startMonitoringBtn.classList.add('hidden');
+      } else {
+        // 'default' — show button so user can grant via a real interaction
+        startMonitoringBtn.classList.remove('hidden');
+      }
+    }
+
+    startMonitoringBtn.addEventListener('click', async () => {
+      if (!('Notification' in window)) return;
+      const result = await Notification.requestPermission();
+      monitoringActive = (result === 'granted');
+      refreshMonitoringButton();
+    });
+
+    refreshMonitoringButton();
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // HELPERS
+    // ─────────────────────────────────────────────────────────────────────────
+    function cleanRawAiText(text) {
+      if (!text) return '';
+      // Only strip preamble if a heading actually exists in the text
+      const hasHeading = /(#{1,3}\s+|Section Directive:)/i.test(text);
+      let cleaned = hasHeading
+        ? text.replace(/^[\s\S]*?(?=(#{1,3}\s+|Section Directive:))/i, '')
+        : text;
+      cleaned = cleaned.replace(/^\s*[-*_]{3,}\s*$/gm, '');
+      return cleaned.trim();
+    }
+
+    document.getElementById('download-pdf').addEventListener('click', () => {
+      if (!globalPlaybookRawText) {
+        alert("Bhai, jab tak AI playbook fetch nahi ho jati, tab tak export nahi kar sakte!");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+      const timestampLabel = new Date().toISOString().replace('T', ' ').substring(0, 19);
+
+      const applyPageBackgroundAndHeader = (targetDoc, isFirstPage = false) => {
+        targetDoc.setFillColor(15, 14, 18); 
+        targetDoc.rect(0, 0, 210, 297, 'F');
+
+        targetDoc.setDrawColor(162, 103, 105);
+        targetDoc.setLineWidth(0.8);
+        targetDoc.line(20, 16, 190, 16);
+
+        if (isFirstPage) {
+          targetDoc.setTextColor(236, 226, 208); 
+          targetDoc.setFont('times', 'bolditalic'); 
+          targetDoc.setFontSize(24);
+          targetDoc.text("The Vesper Threat Intelligence Audit", 20, 28);
+
+          targetDoc.setDrawColor(213, 185, 178, 0.2);
+          targetDoc.line(20, 32, 120, 32);
+
+          targetDoc.setFont('times', 'italic');
+          targetDoc.setFontSize(9.5);
+          targetDoc.setTextColor(213, 185, 178); 
+          targetDoc.text(`Recorded Matrix Timestep: ${timestampLabel} UTC`, 20, 40);
+          targetDoc.text("Core Orchestration Architecture: Gemini-2.5-Flash Framework", 20, 45);
+
+          targetDoc.setDrawColor(255, 255, 255, 0.05);
+          targetDoc.line(20, 50, 190, 50);
+        }
+      };
+
+      applyPageBackgroundAndHeader(doc, true);
+
+      const cleanedPdfRaw = cleanRawAiText(globalPlaybookRawText);
+      const processedPdfText = cleanedPdfRaw
+        .replace(/###\s+/g, '\n\nSection Directive: ') 
+        .replace(/\*\*/g, '')
+        .replace(/`/g, '"');
+
+      doc.setFont('times', 'normal'); 
+      doc.setFontSize(11);
+      doc.setTextColor(200, 195, 188); 
+
+      const splitTextLines = doc.splitTextToSize(processedPdfText, 170);
+      
+      let cursorY = 60;       
+      const bottomLimit = 270; 
+      const lineHeight = 6.2;  
+
+      for (let i = 0; i < splitTextLines.length; i++) {
+        if (splitTextLines[i].trim() === "") continue;
+
+        if (cursorY > bottomLimit) {
+          doc.addPage();
+          applyPageBackgroundAndHeader(doc, false); 
+          doc.setFont('times', 'normal'); 
+          doc.setFontSize(11);
+          doc.setTextColor(200, 195, 188);
+          cursorY = 25; 
+        }
+
+        doc.text(splitTextLines[i], 20, cursorY);
+        cursorY += lineHeight; 
+      }
+
+      doc.save(`VESPER-SERIF-AUDIT-${Date.now()}.pdf`);
+    });
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // DOM REFS
+    // ─────────────────────────────────────────────────────────────────────────
+    const timelineEl    = document.getElementById('timeline');
+    const emptyStateEl  = document.getElementById('empty-state');
+    const totalCountEl  = document.getElementById('total-count');
+    const highCountEl   = document.getElementById('high-count');
+    const statusLabelEl = document.getElementById('status-label');
+    const aiReportRootEl = document.getElementById('ai-report-root');
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // UTILITY
+    // ─────────────────────────────────────────────────────────────────────────
+    function eventKey(ev) { return [ev.timestamp, ev.agent, ev.message].join('|'); }
+    function escapeHtml(str) { const d = document.createElement('div'); d.textContent = str ?? ''; return d.innerHTML; }
+    function cleanTitle(msg) { return msg ? msg.replace(/^[A-Z][A-Z\s/_-]{2,}:\s*/, '').trim() : 'Untitled Event'; }
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return isNaN(d.getTime()) ? ts : d.toLocaleString(undefined, { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    }
+    function sevWeight(ev) { return SEV_WEIGHT[(ev.severity || '').toUpperCase()] || 0; }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // SEVERITY META
+    // ─────────────────────────────────────────────────────────────────────────
+    function severityMeta(sevRaw) {
+      const sev = (sevRaw || 'INFO').toUpperCase();
+      if (sev === 'CRITICAL' || sev === 'HIGH') {
+        return { label: sev, ring: '#A26769', glow: 'rgba(162,103,105,0.4)', badgeClass: 'border-rosewood/40 text-rosewood dark:text-bone bg-rosewood/10 dark:bg-gradient-to-r dark:from-rosewood/25 dark:to-wine/25', titleClass: 'text-wine dark:text-bone', pulse: true };
+      }
+      if (sev === 'MEDIUM') {
+        return { label: sev, ring: '#6D2E46', glow: 'rgba(109,46,70,0.2)', badgeClass: 'border-zinc-400 dark:border-dusk/65 text-zinc-500 dark:text-bone bg-zinc-200 dark:bg-dusk/10', titleClass: 'text-zinc-600 dark:text-bone/90', pulse: false };
+      }
+      return { label: sev, ring: '#CEBEBE', glow: 'rgba(0,0,0,0.05)', badgeClass: 'border-zinc-400 dark:border-sand/30 text-zinc-300 dark:text-sand bg-zinc-100 dark:bg-white/[0.04]', titleClass: 'text-zinc-400 dark:text-bone/95', pulse: false };
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // CARD BUILDER
+    // ─────────────────────────────────────────────────────────────────────────
+    function buildCard(ev) {
+      const meta = severityMeta(ev.severity);
+      const rawMessage = ev.message || '';
+      const splitParts = rawMessage.split(' — [AUTOMATED');
+      const cleanEventTitle = cleanTitle(splitParts[0]);
+      const activeMitigation = splitParts[1] ? '[AUTOMATED' + splitParts[1] : null;
+
+      const tactic   = ev.mitre && ev.mitre.tactic;
+      const technique = ev.mitre && ev.mitre.technique;
+      const ip   = (ev.metadata && ev.metadata.ip) || null;
+      const port = (ev.metadata && ev.metadata.port != null) ? ev.metadata.port : null;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'relative flex gap-4 sm:gap-6 timeline-item enter';
+
+      wrapper.innerHTML = `
+        <div class="w-10 flex-shrink-0 relative flex justify-center pt-2 z-10">
+          <span class="relative inline-flex h-3 w-3 rounded-full" style="background:${meta.ring}; box-shadow:0 0 14px 3px ${meta.glow};">
+            ${meta.pulse ? `<span class="node-ping" style="--ring:${meta.ring}"></span>` : ''}
+          </span>
+        </div>
+        <div class="flex-1 min-w-0 pb-1">
+          <div class="group relative rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white/60 dark:bg-zinc-800/50 backdrop-blur-md px-5 py-5 sm:px-6 sm:py-6 overflow-hidden transition-all duration-300 shadow-sm dark:shadow-none hover:border-rosewood/40">
+            <div class="pointer-events-none absolute -inset-px opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                 style="background:radial-gradient(420px circle at 0% 0%, ${meta.ring}0d, transparent 62%);"></div>
+            <div class="relative flex flex-wrap items-center justify-between gap-3 mb-3.5">
+              <div class="flex items-center gap-2.5 font-mono text-[12.5px] tracking-widest uppercase text-zinc-200 dark:text-sand/80">
+                <span>${escapeHtml(formatTime(ev.timestamp))}</span>
+                <span class="h-1 w-1 rounded-full bg-zinc-300 dark:bg-sand/50"></span>
+                <span class="text-zinc-300 dark:text-dusk/90">${escapeHtml(ev.agent || 'Orchestrator')}</span>
+              </div>
+              <span class="inline-flex items-center rounded-full border px-3 py-0.5 text-[14px] font-mono tracking-[0.14em] uppercase ${meta.badgeClass}">
+                ${escapeHtml(meta.label)}
+              </span>
+            </div>
+            <h3 class="relative font-display text-xl sm:text-[21px] leading-snug font-semibold ${meta.titleClass} mb-3.5">
+              ${escapeHtml(cleanEventTitle)}
+            </h3>
+            <div class="relative mb-4">
+              <div class="text-[17.5px] font-mono tracking-[0.22em] uppercase text-zinc-200 dark:text-dusk/65 mb-1.5">Telemetry Analysis Log</div>
+              <div class="font-mono text-[17.5px] leading-relaxed text-zinc-400 dark:text-zinc-200 bg-black/[0.03] dark:bg-black/50 border border-black/[0.04] dark:border-white/[0.06] rounded-lg px-3.5 py-3 whitespace-pre-wrap break-words">${escapeHtml(splitParts[0])}</div>
+            </div>
+            ${activeMitigation ? `
+            <div class="relative mb-4">
+              <div class="text-[17.5px] font-mono tracking-[0.22em] uppercase text-emerald-600 dark:text-emerald-500/50 mb-1.5">Active Automated Mitigation</div>
+              <div class="font-mono text-[13px] leading-relaxed text-emerald-700 dark:text-emerald-400/90 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-500/20 rounded-lg px-3.5 py-2.5 whitespace-pre-wrap break-words">${escapeHtml(activeMitigation)}</div>
+            </div>` : ''}
+            <div class="relative flex flex-wrap items-center justify-between gap-4 pt-3.5 border-t border-black/[0.05] dark:border-white/[0.06]">
+              <div class="flex flex-wrap items-center gap-2">
+                ${ip ? `<span class="inline-flex items-center gap-1.5 rounded-md border border-black/[0.05] dark:border-white/[0.08] bg-black/[0.01] dark:bg-white/[0.02] px-2.5 py-1 font-mono text-[14px] text-zinc-300 dark:text-zinc-200">
+                  <span class="text-zinc-200 dark:text-dusk/65">IP</span>${escapeHtml(ip)}
+                </span>` : ''}
+                ${port !== null ? `<span class="inline-flex items-center gap-1.5 rounded-md border border-black/[0.05] dark:border-white/[0.08] bg-black/[0.01] dark:bg-white/[0.02] px-2.5 py-1 font-mono text-[14px] text-zinc-300 dark:text-zinc-200">
+                  <span class="text-zinc-200 dark:text-dusk/65">PORT</span>${escapeHtml(String(port))}
+                </span>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${tactic ? `<span class="inline-flex items-center rounded-full border border-black/[0.05] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.04] px-2.5 py-0.5 text-[17.5px] font-mono tracking-wide text-zinc-400 dark:text-sand/80">${escapeHtml(tactic)}</span>` : ''}
+                ${technique ? `<span class="inline-flex items-center rounded-full border border-black/[0.05] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.04] px-2.5 py-0.5 text-[17.5px] font-mono tracking-wide text-zinc-500 dark:text-dusk/90">${escapeHtml(technique)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      return wrapper;
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // TIMELINE RENDER — full re-render sorted by severity weight desc, then
+    // timestamp desc within the same severity tier
+    // ─────────────────────────────────────────────────────────────────────────
+    function renderTimeline() {
+      const sorted = [...allEvents].sort((a, b) => {
+        const wDiff = sevWeight(b) - sevWeight(a);
+        if (wDiff !== 0) return wDiff;
+        // Within same severity: most recent first
+        return new Date(b.timestamp) - new Date(a.timestamp);
+      });
+
+      timelineEl.innerHTML = '';
+      sorted.forEach((ev, idx) => {
+        const card = buildCard(ev);
+        card.style.animationDelay = firstLoad ? `${Math.min(idx * 40, 300)}ms` : '0ms';
+        timelineEl.appendChild(card);
+      });
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // STATUS
+    // ─────────────────────────────────────────────────────────────────────────
+    function setStatus(ok) {
+      if (!statusLabelEl) return;
+      statusLabelEl.textContent = ok ? 'Live Execution' : 'Stream Broken';
+      statusLabelEl.classList.toggle('text-rosewood', !ok);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // POLL — feed
+    // Resilience: guards against empty array, null data, mid-write JSON errors
+    // ─────────────────────────────────────────────────────────────────────────
+    async function poll() {
+      try {
+        const res = await fetch(FEED_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        let data;
+        try {
+          data = await res.json();
+        } catch {
+          // File temporarily locked / partially written — skip this cycle
+          console.warn('[VESPER] Feed JSON parse failed — skipping cycle');
+          return;
+        }
+
+        // Guard: must be a non-empty array
+        if (!Array.isArray(data) || data.length === 0) return;
+
+        setStatus(true);
+
+        const incoming = data.filter(ev => {
+          // Guard: event must have minimum required fields
+          if (!ev || typeof ev !== 'object') return false;
+          if (!ev.timestamp && !ev.message) return false;
+          return !seen.has(eventKey(ev));
+        });
+
+        if (incoming.length === 0) return;
+
+        emptyStateEl.classList.add('hidden');
+
+        // ── Notification: fire once per new HIGH/CRITICAL event ──────────────
+        if (monitoringActive && Notification.permission === 'granted') {
+          incoming
+            .filter(e => ['HIGH', 'CRITICAL'].includes((e.severity || '').toUpperCase()))
+            .forEach(e => {
+              const key = eventKey(e);
+              if (notifSeen.has(key)) return;
+              notifSeen.add(key);
+              // Strip '[AUTOMATED...' suffix and any leading caps prefix for clean body
+              const body = (e.message || 'High-severity threat detected.')
+                .split(' — [AUTOMATED')[0]
+                .replace(/^[A-Z][A-Z\s/_-]{2,}:\s*/, '')
+                .trim();
+              new Notification('CRITICAL SOC ALERT — VESPER', { body, icon: 'alert-icon.png' });
+            });
+        }
+
+        // Register all incoming into state
+        incoming.forEach(ev => {
+          seen.add(eventKey(ev));
+          allEvents.push(ev);
+          totalCount += 1;
+          if (['HIGH', 'CRITICAL'].includes((ev.severity || '').toUpperCase())) {
+            highCount += 1;
+          }
+        });
+
+        totalCountEl.textContent = totalCount;
+        highCountEl.textContent  = highCount;
+
+        renderTimeline();
+        firstLoad = false;
+
+      } catch (err) {
+        setStatus(false);
+        console.warn('[VESPER] Poll error:', err);
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // POLL — AI playbook
+    // Uses marked.js with a custom renderer to match VESPER design tokens.
+    // The 5 sections (Incident Summary, Analysis & MITRE, Eradication,
+    // Recovery, Post-Incident) are rendered as styled h3/h4 headings.
+    // ─────────────────────────────────────────────────────────────────────────
+    function buildMarkedRenderer() {
+      const renderer = new marked.Renderer();
+
+      renderer.heading = ({ text, depth }) => {
+        if (depth <= 2) {
+          return `<h3 class="font-display italic text-[22px] font-semibold text-wine dark:text-bone mt-7 mb-2.5 pb-1 border-b border-black/[0.08] dark:border-white/[0.05]">${text}</h3>`;
+        }
+        return `<h4 class="font-display italic text-[19px] font-semibold text-rosewood dark:text-dusk mt-5 mb-2">${text}</h4>`;
+      };
+
+      renderer.paragraph = ({ text }) =>
+        `<p class="font-mast font-medium text-[17.5px] text-zinc-600 dark:text-bone/90 leading-relaxed my-2">${text}</p>`;
+
+      renderer.list = (token) => {
+        const tag = token.ordered ? 'ol' : 'ul';
+        const listClass = token.ordered
+          ? 'list-decimal list-inside space-y-1.5 my-3 pl-1'
+          : 'space-y-1.5 my-3';
+        const rendered = (token.items || []).map(item => {
+          // Safely render inline tokens or fall back to raw text
+          let body = '';
+          try {
+            if (item.tokens && item.tokens.length) {
+              body = marked.Parser.parseInline(item.tokens, { renderer });
+            } else {
+              body = marked.parseInline(item.text || '');
+            }
+          } catch(e) {
+            body = (item.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          }
+          return `<li class="font-mast font-medium text-[17px] text-zinc-600 dark:text-bone/90 leading-relaxed flex gap-2.5 items-start"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-rosewood dark:bg-dusk flex-shrink-0"></span><span>${body}</span></li>`;
+        }).join('');
+        return `<${tag} class="${listClass}">${rendered}</${tag}>`;
+      };
+
+      // listitem handled inside list renderer above
+      renderer.listitem = () => '';
+
+      renderer.strong = ({ text }) =>
+        `<strong class="font-bold text-rosewood dark:text-dusk">${text}</strong>`;
+
+      renderer.codespan = ({ text }) =>
+        `<code class="font-mono bg-zinc-200 dark:bg-black/60 border border-black/[0.06] dark:border-white/[0.08] text-rosewood dark:text-rosewood/90 px-1.5 py-0.5 rounded text-[12.5px]">${text}</code>`;
+
+      renderer.code = ({ text }) =>
+        `<pre class="font-mono text-[12.5px] leading-relaxed text-zinc-400 dark:text-zinc-200 bg-black/[0.03] dark:bg-black/50 border border-black/[0.04] dark:border-white/[0.06] rounded-lg px-3.5 py-3 overflow-x-auto my-3 whitespace-pre-wrap">${escapeHtml(text)}</pre>`;
+
+      renderer.hr = () =>
+        `<hr class="my-4 border-black/[0.07] dark:border-white/[0.06]" />`;
+
+      return renderer;
+    }
+
+    async function pollAIPlaybook() {
+      try {
+        const aiRes = await fetch(AI_REPORT_URL, { cache: 'no-store' });
+        if (!aiRes.ok) {
+          console.warn('[VESPER] AI report fetch failed — status:', aiRes.status);
+          return;
+        }
+
+        let aiData;
+        try {
+          aiData = await aiRes.json();
+        } catch {
+          console.warn('[VESPER] AI report JSON parse failed — skipping cycle');
+          return;
+        }
+
+        // Support multiple possible keys: text, report, playbook, content, analysis
+        const rawText = aiData?.text
+          ?? aiData?.report
+          ?? aiData?.playbook
+          ?? aiData?.content
+          ?? aiData?.analysis
+          ?? (typeof aiData === 'string' ? aiData : null);
+
+        if (!rawText) {
+          console.warn('[VESPER] AI report has no recognised text field. Keys found:', Object.keys(aiData || {}));
+          // Show a helpful debug message in the panel
+          aiReportRootEl.innerHTML = `<div class="font-mono text-[13px] text-rosewood/70 dark:text-dusk/75 italic px-2 py-4">
+            AI report fetched but no text field found.<br/>
+            <span class="text-zinc-200 dark:text-zinc-200">Keys: ${escapeHtml(Object.keys(aiData || {}).join(', ') || 'none')}</span>
+          </div>`;
+          return;
+        }
+
+        globalPlaybookRawText = rawText;
+        const cleanText = cleanRawAiText(rawText);
+        if (!cleanText) return;
+
+        marked.use({
+          renderer: buildMarkedRenderer(),
+          gfm: true,
+          breaks: true,
+        });
+
+        aiReportRootEl.innerHTML = marked.parse(cleanText);
+
+      } catch (err) {
+        console.error('[VESPER] AI Matrix compilation error:', err);
+        aiReportRootEl.innerHTML = `<div class="font-mono text-[13px] text-rosewood/70 dark:text-dusk/75 italic px-2 py-4">
+          Playbook fetch error: ${escapeHtml(err.message)}
+        </div>`;
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // TAB SWITCHING
+    // ─────────────────────────────────────────────────────────────────────────
+    const tabBtns   = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active-tab'));
+        tabPanels.forEach(p => p.classList.add('hidden'));
+        btn.classList.add('active-tab');
+        document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+      });
+    });
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // AI LOG QUERY — RAG-style chat over live feed
+    //
+    // How the RAG works (client-side, no vector DB needed at this scale):
+    //   1. User asks a question.
+    //   2. retrieve(): keyword-match + severity/IP/tactic filters pull the
+    //      most relevant events from allEvents (scored, top-K returned).
+    //   3. The retrieved events are serialised as compact JSON and injected
+    //      into the Claude API prompt as the "retrieved context".
+    //   4. Claude answers strictly from that context — no hallucination about
+    //      events it hasn't seen.
+    // ─────────────────────────────────────────────────────────────────────────
+
+    const SUGGESTED = [
+      'Show all HIGH severity events',
+      'Which IPs were most active today?',
+      'List all MITRE tactics seen so far',
+      'What was the total impact today?',
+      'Show events involving port 22',
+      'Summarise the brute force attempts',
+      'Any lateral movement detected?',
+      'How many CRITICAL alerts were there?',
+    ];
+
+    const chatMessagesEl  = document.getElementById('chat-messages');
+    const chatInputEl     = document.getElementById('chat-input');
+    const chatSendBtn     = document.getElementById('chat-send');
+    const chatClearBtn    = document.getElementById('chat-clear');
+    const chatLogCountEl  = document.getElementById('chat-log-count');
+    const suggestedEl     = document.getElementById('suggested-queries');
+
+    let chatHistory = []; // [{role, content}] for multi-turn context
+
+    // Build suggested query pills
+    SUGGESTED.forEach(q => {
+      const btn = document.createElement('button');
+      btn.className = 'sq-pill';
+      btn.textContent = q;
+      btn.addEventListener('click', () => { chatInputEl.value = q; sendChat(); });
+      suggestedEl.appendChild(btn);
+    });
+
+    // Auto-grow textarea
+    chatInputEl.addEventListener('input', () => {
+      chatInputEl.style.height = 'auto';
+      chatInputEl.style.height = Math.min(chatInputEl.scrollHeight, 120) + 'px';
+    });
+
+    // Send on Enter (Shift+Enter = newline)
+    chatInputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+    });
+    chatSendBtn.addEventListener('click', sendChat);
+    chatClearBtn.addEventListener('click', clearChat);
+
+    // Keep event count badge updated
+    function updateChatBadge() {
+      chatLogCountEl.textContent = allEvents.length;
+    }
+
+    // ── RAG: Retrieval ────────────────────────────────────────────────────────
+    // Score each event against the query. Returns top-K (max 30) events.
+    function retrieve(query, k = 30) {
+      if (!allEvents.length) return [];
+      const q = query.toLowerCase();
+
+      // Extract filters from natural language
+      const ipMatch  = q.match(/\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\b/);
+      const portMatch = q.match(/\bport\s*(\d+)\b/i);
+      const sevMatch  = q.match(/\b(critical|high|medium|low)\b/i);
+      const keywords  = q.replace(/[^a-z0-9\s.]/g, ' ').split(/\s+/).filter(w => w.length > 2);
+
+      return allEvents
+        .map(ev => {
+          const haystack = JSON.stringify(ev).toLowerCase();
+          let score = 0;
+
+          // Hard filters (high weight)
+          if (ipMatch   && haystack.includes(ipMatch[1]))                         score += 10;
+          if (portMatch && String(ev.metadata?.port) === portMatch[1])            score += 10;
+          if (sevMatch  && (ev.severity||'').toLowerCase() === sevMatch[1].toLowerCase()) score += 8;
+
+          // Keyword hits
+          keywords.forEach(kw => { if (haystack.includes(kw)) score += 1; });
+
+          // Boost recent events slightly
+          const age = Date.now() - new Date(ev.timestamp).getTime();
+          score += Math.max(0, 3 - age / 3600000); // up to +3 for events in last 3h
+
+          return { ev, score };
+        })
+        .filter(x => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, k)
+        .map(x => x.ev);
+    }
+
+    // Serialise retrieved events compactly for the prompt
+    function serialiseContext(events) {
+      return events.map((ev, i) => {
+        const parts = [
+          `[${i + 1}] ${ev.timestamp} | ${ev.severity || 'UNKNOWN'} | Agent: ${ev.agent || 'Orchestrator'}`,
+          `    Message: ${(ev.message || '').split(' — [AUTOMATED')[0].trim()}`,
+        ];
+        if (ev.metadata?.ip)   parts.push(`    IP: ${ev.metadata.ip}  Port: ${ev.metadata.port ?? '—'}`);
+        if (ev.mitre?.tactic)  parts.push(`    MITRE: ${ev.mitre.tactic} / ${ev.mitre.technique || ''}`);
+        return parts.join('\n');
+      }).join('\n\n');
+    }
+
+    // ── Chat UI helpers ───────────────────────────────────────────────────────
+    function appendBubble({ role, html, isTyping = false }) {
+      const isUser = role === 'user';
+      const wrap = document.createElement('div');
+      wrap.className = 'flex gap-3 chat-msg' + (isUser ? ' flex-row-reverse' : '');
+
+      const avatar = document.createElement('div');
+      avatar.className = 'h-7 w-7 rounded-full flex-shrink-0 flex items-center justify-center mt-0.5';
+      avatar.style.cssText = isUser
+        ? 'background:rgba(109,46,70,0.15);border:1px solid rgba(109,46,70,0.3);'
+        : 'background:rgba(162,103,105,0.15);border:1px solid rgba(162,103,105,0.3);';
+      avatar.innerHTML = isUser
+        ? `<svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="#6D2E46" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>`
+        : `<svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="#A26769" stroke-width="1.5"><path d="M12 3.5 L19.5 7 V12 C19.5 16.5 16.3 19.8 12 21 C7.7 19.8 4.5 16.5 4.5 12 V7 Z"/></svg>`;
+
+      const bubble = document.createElement('div');
+      bubble.className = [
+        'rounded-2xl px-4 py-3 font-mast text-[19px] leading-relaxed max-w-[85%]',
+        isUser
+          ? 'rounded-tr-sm bg-wine/10 dark:bg-wine/20 border border-wine/20 text-zinc-500 dark:text-bone/90'
+          : 'rounded-tl-sm bg-white/70 dark:bg-black/50 border border-black/[0.05] dark:border-white/[0.07] text-zinc-500 dark:text-bone/90',
+        isTyping ? 'typing-bubble' : '',
+      ].join(' ');
+
+      if (isTyping) {
+        bubble.innerHTML = `<span class="flex gap-1 items-center h-4">
+          <span class="dot1 h-1.5 w-1.5 rounded-full bg-rosewood dark:bg-dusk inline-block"></span>
+          <span class="dot2 h-1.5 w-1.5 rounded-full bg-rosewood dark:bg-dusk inline-block"></span>
+          <span class="dot3 h-1.5 w-1.5 rounded-full bg-rosewood dark:bg-dusk inline-block"></span>
+        </span>`;
+      } else {
+        bubble.innerHTML = html;
+      }
+
+      const inner = document.createElement('div');
+      inner.className = 'flex-1 min-w-0' + (isUser ? ' flex justify-end' : '');
+      if (!isUser) {
+        const label = document.createElement('div');
+        label.className = 'font-mono text-[13px] tracking-[0.2em] uppercase text-zinc-200 dark:text-sand/65 mb-1.5';
+        label.textContent = 'VESPER AI';
+        inner.appendChild(label);
+      }
+      inner.appendChild(bubble);
+
+      wrap.appendChild(avatar);
+      wrap.appendChild(inner);
+      chatMessagesEl.appendChild(wrap);
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      return { wrap, bubble };
+    }
+
+    function markdownToHtml(text) {
+      // Reuse the marked renderer already configured for the playbook
+      try { return marked.parse(text); } catch { return escapeHtml(text); }
+    }
+
+    // ── Send ──────────────────────────────────────────────────────────────────
+    async function sendChat() {
+      const query = chatInputEl.value.trim();
+      if (!query) return;
+
+      chatInputEl.value = '';
+      chatInputEl.style.height = 'auto';
+      chatSendBtn.disabled = true;
+      chatSendBtn.style.opacity = '0.5';
+
+      // User bubble
+      appendBubble({ role: 'user', html: escapeHtml(query) });
+
+      // Typing indicator
+      const { wrap: typingWrap, bubble: typingBubble } = appendBubble({ role: 'assistant', html: '', isTyping: true });
+
+      // RAG — retrieve relevant events
+      const retrieved = retrieve(query);
+      const contextBlock = retrieved.length
+        ? serialiseContext(retrieved)
+        : 'No matching events found in the current feed.';
+
+      const systemPrompt = `You are VESPER, an expert SOC (Security Operations Centre) AI analyst.
+You answer questions strictly based on the threat log events provided in the context below.
+Do not invent events or data not present in the context.
+Be concise, precise, and use security terminology.
+Format your answer with markdown: use **bold** for IPs/techniques, bullet lists for multiple findings, and code spans for raw values.
+If no relevant events are found, say so clearly.
+
+--- RETRIEVED LOG CONTEXT (${retrieved.length} of ${allEvents.length} total events) ---
+${contextBlock}
+--- END CONTEXT ---`;
+
+      // Build messages: system + chat history + new user turn
+      const messages = [
+        ...chatHistory,
+        { role: 'user', content: query },
+      ];
+
+      try {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${GROQ_API_KEY}`
+          },
+          body: JSON.stringify({
+            model: 'llama3-70b-8192',
+            max_tokens: 1000,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              ...chatHistory,
+              { role: 'user', content: query },
+            ],
+          }),
+        });
+
+        if (!res.ok) throw new Error('API error ' + res.status);
+        const data = await res.json();
+        const answer = (data.choices || []).map(c => c.message?.content || '').join('');
+
+        // Replace typing indicator with real answer
+        typingBubble.classList.remove('typing-bubble');
+        typingBubble.innerHTML = markdownToHtml(answer);
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+
+        // Update history for multi-turn
+        chatHistory.push({ role: 'user', content: query });
+        chatHistory.push({ role: 'assistant', content: answer });
+        // Keep history bounded to last 10 turns (5 exchanges) to stay in context
+        if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+
+      } catch (err) {
+        typingBubble.classList.remove('typing-bubble');
+        typingBubble.innerHTML = `<span class="text-rosewood font-mono text-[14px]">⚠ ${escapeHtml(err.message)}</span>`;
+        console.error('[VESPER Chat]', err);
+      }
+
+      chatSendBtn.disabled = false;
+      chatSendBtn.style.opacity = '1';
+    }
+
+    function clearChat() {
+      chatHistory = [];
+      chatMessagesEl.innerHTML = `
+        <div class="flex gap-3 chat-msg">
+          <div class="h-7 w-7 rounded-full flex-shrink-0 flex items-center justify-center mt-0.5" style="background:rgba(162,103,105,0.15);border:1px solid rgba(162,103,105,0.3);">
+            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="#A26769" stroke-width="1.5"><path d="M12 3.5 L19.5 7 V12 C19.5 16.5 16.3 19.8 12 21 C7.7 19.8 4.5 16.5 4.5 12 V7 Z"/></svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="font-mono text-[13px] tracking-[0.2em] uppercase text-zinc-200 dark:text-sand/65 mb-1.5">VESPER AI · Ready</div>
+            <div class="rounded-2xl rounded-tl-sm bg-white/70 dark:bg-black/50 border border-black/[0.05] dark:border-white/[0.07] px-4 py-3 font-mast text-[19px] text-zinc-500 dark:text-bone/90 leading-relaxed">
+              Chat cleared. Threat feed still loaded — ask me anything.
+            </div>
+          </div>
+        </div>`;
+    }
+
+    poll();
+    pollAIPlaybook();
+    setInterval(poll, POLL_INTERVAL_MS);
+    setInterval(pollAIPlaybook, POLL_INTERVAL_MS);
+    setInterval(updateChatBadge, 5000);
+    updateChatBadge();
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+google-genai
+groq
+psutil
+requests
+flask
